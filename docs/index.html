@@ -1,0 +1,173 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Array Statistics &amp; Search – OOP with Java Micro-Project</title>
+<style>body{font-family:system-ui,sans-serif;max-width:860px;margin:40px auto;padding:0 16px;color:#222;line-height:1.55}h1{color:#1f4e8c}pre{background:#f4f4f4;padding:14px;overflow:auto;font-size:13px;border-radius:6px}a.btn{display:inline-block;background:#1f4e8c;color:#fff;padding:8px 14px;border-radius:6px;text-decoration:none;margin-right:8px}</style></head><body>
+<h1>Array Statistics &amp; Search</h1>
+<p><b>OOP with Java (1BCS302)</b> micro-project, Problem No. 8<br>Aditya Gothe · 3rd Semester CSE · BLDEA's V. P. Dr. P. G. Halakatti College of Engineering and Technology, Vijayapur</p>
+<p>A Java console program that computes the minimum, maximum, mean, median and mode of an integer array, then searches it with linear search and binary search, reporting the position found and the comparisons each method made.</p>
+<p><a class="btn" href="report.pdf">View the report (PDF)</a><a class="btn" href="https://github.com/Ghost5400/2BL25CS006_Java_mini_project">Source on GitHub</a></p>
+<p>Repository: <a href="https://github.com/Ghost5400/2BL25CS006_Java_mini_project">github.com/Ghost5400/2BL25CS006_Java_mini_project</a></p>
+<h2>Concepts used</h2><p>Arrays, loops, bubble sort, linear and binary search, classes and objects, encapsulation, constructors, switch-based menu.</p>
+<h2>Source code</h2><pre>import java.util.Arrays;
+import java.util.Scanner;
+
+/**
+ * Micro-Project No. 8 : Array Statistics &amp; Search
+ * Computes min, max, mean, median and mode of an integer array and
+ * searches for a value using linear search and binary search,
+ * reporting the position found and the number of comparisons made.
+ */
+class ArrayStats {
+    private final int[] data;      // original array (order kept)
+    private final int[] sorted;    // sorted copy used by median and binary search
+
+    ArrayStats(int[] values) {
+        data = Arrays.copyOf(values, values.length);
+        sorted = Arrays.copyOf(values, values.length);
+        bubbleSort(sorted);
+    }
+
+    private static void bubbleSort(int[] a) {
+        for (int i = 0; i &lt; a.length - 1; i++) {
+            boolean swapped = false;
+            for (int j = 0; j &lt; a.length - 1 - i; j++) {
+                if (a[j] &gt; a[j + 1]) {
+                    int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;
+                    swapped = true;
+                }
+            }
+            if (!swapped) break;
+        }
+    }
+
+    int min() {
+        int m = data[0];
+        for (int v : data) if (v &lt; m) m = v;
+        return m;
+    }
+
+    int max() {
+        int m = data[0];
+        for (int v : data) if (v &gt; m) m = v;
+        return m;
+    }
+
+    double mean() {
+        long sum = 0;
+        for (int v : data) sum += v;
+        return (double) sum / data.length;
+    }
+
+    double median() {
+        int n = sorted.length;
+        if (n % 2 == 1) return sorted[n / 2];
+        return (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0;
+    }
+
+    /** Returns the mode, or null when every value occurs only once. */
+    String mode() {
+        int bestCount = 1;
+        StringBuilder modes = new StringBuilder();
+        int i = 0;
+        while (i &lt; sorted.length) {
+            int j = i;
+            while (j &lt; sorted.length &amp;&amp; sorted[j] == sorted[i]) j++;
+            int count = j - i;
+            if (count &gt; bestCount) {
+                bestCount = count;
+                modes.setLength(0);
+                modes.append(sorted[i]);
+            } else if (count == bestCount &amp;&amp; count &gt; 1) {
+                modes.append(&quot;, &quot;).append(sorted[i]);
+            }
+            i = j;
+        }
+        return bestCount == 1 ? null : modes + &quot; (occurs &quot; + bestCount + &quot; times)&quot;;
+    }
+
+    /** Linear search on the original array. result[0] = index (-1 if absent), result[1] = comparisons. */
+    int[] linearSearch(int key) {
+        int comparisons = 0;
+        for (int i = 0; i &lt; data.length; i++) {
+            comparisons++;
+            if (data[i] == key) return new int[]{i, comparisons};
+        }
+        return new int[]{-1, comparisons};
+    }
+
+    /** Binary search on the sorted copy. result[0] = index (-1 if absent), result[1] = comparisons. */
+    int[] binarySearch(int key) {
+        int low = 0, high = sorted.length - 1, comparisons = 0;
+        while (low &lt;= high) {
+            int mid = (low + high) / 2;
+            comparisons++;
+            if (sorted[mid] == key) return new int[]{mid, comparisons};
+            if (sorted[mid] &lt; key) low = mid + 1;
+            else high = mid - 1;
+        }
+        return new int[]{-1, comparisons};
+    }
+
+    String original() { return Arrays.toString(data); }
+    String sortedView() { return Arrays.toString(sorted); }
+}
+
+public class ArrayStatistics {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print(&quot;Enter number of elements: &quot;);
+        int n = sc.nextInt();
+        while (n &lt;= 0) {
+            System.out.print(&quot;Size must be positive. Enter again: &quot;);
+            n = sc.nextInt();
+        }
+
+        int[] arr = new int[n];
+        System.out.println(&quot;Enter &quot; + n + &quot; integers:&quot;);
+        for (int i = 0; i &lt; n; i++) arr[i] = sc.nextInt();
+
+        ArrayStats stats = new ArrayStats(arr);
+        System.out.println(&quot;\nOriginal array : &quot; + stats.original());
+        System.out.println(&quot;Sorted array   : &quot; + stats.sortedView());
+        System.out.println(&quot;\n----- STATISTICS -----&quot;);
+        System.out.println(&quot;Minimum : &quot; + stats.min());
+        System.out.println(&quot;Maximum : &quot; + stats.max());
+        System.out.printf(&quot;Mean    : %.2f%n&quot;, stats.mean());
+        System.out.printf(&quot;Median  : %.2f%n&quot;, stats.median());
+        String mode = stats.mode();
+        System.out.println(&quot;Mode    : &quot; + (mode == null ? &quot;No mode (all values are unique)&quot; : mode));
+
+        int choice;
+        do {
+            System.out.println(&quot;\n----- SEARCH MENU -----&quot;);
+            System.out.println(&quot;1. Search for a value&quot;);
+            System.out.println(&quot;2. Exit&quot;);
+            System.out.print(&quot;Enter choice: &quot;);
+            choice = sc.nextInt();
+            switch (choice) {
+                case 1:
+                    System.out.print(&quot;Enter value to search: &quot;);
+                    int key = sc.nextInt();
+                    int[] lin = stats.linearSearch(key);
+                    int[] bin = stats.binarySearch(key);
+                    if (lin[0] == -1)
+                        System.out.println(&quot;Linear Search : &quot; + key + &quot; not found, comparisons = &quot; + lin[1]);
+                    else
+                        System.out.println(&quot;Linear Search : found at position &quot; + (lin[0] + 1)
+                                + &quot; of original array, comparisons = &quot; + lin[1]);
+                    if (bin[0] == -1)
+                        System.out.println(&quot;Binary Search : &quot; + key + &quot; not found, comparisons = &quot; + bin[1]);
+                    else
+                        System.out.println(&quot;Binary Search : found at position &quot; + (bin[0] + 1)
+                                + &quot; of sorted array, comparisons = &quot; + bin[1]);
+                    break;
+                case 2:
+                    System.out.println(&quot;Exiting program. Thank you!&quot;);
+                    break;
+                default:
+                    System.out.println(&quot;Invalid choice. Please enter 1 or 2.&quot;);
+            }
+        } while (choice != 2);
+        sc.close();
+    }
+}
+</pre></body></html>
